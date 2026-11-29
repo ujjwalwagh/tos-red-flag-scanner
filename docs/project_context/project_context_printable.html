@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PrismClause — Master Project Context & Academic Defense Reference</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 15mm 20mm 15mm;
+    @bottom-right {
+      content: counter(page);
+    }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1a202c;
+    line-height: 1.55;
+    font-size: 10.5pt;
+    background: #ffffff;
+    margin: 0;
+    padding: 0;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  h1, h2, h3, h4 {
+    color: #0f172a;
+    font-weight: 700;
+  }
+  h1 {
+    font-size: 20pt;
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 6px;
+    margin-top: 0;
+    margin-bottom: 12px;
+  }
+  h2 {
+    font-size: 14pt;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+    margin-top: 18pt;
+    margin-bottom: 8pt;
+    color: #1e3a8a;
+  }
+  h3 {
+    font-size: 11.5pt;
+    margin-top: 12pt;
+    margin-bottom: 4pt;
+    color: #0f172a;
+  }
+  p {
+    margin: 0 0 8pt 0;
+    text-align: justify;
+  }
+  .title-page {
+    text-align: center;
+    padding: 30pt 15pt 20pt 15pt;
+    page-break-after: always;
+  }
+  .title-page h1 {
+    font-size: 24pt;
+    color: #1e3a8a;
+    border: none;
+    margin-bottom: 8pt;
+  }
+  .title-page .subtitle {
+    font-size: 13pt;
+    color: #475569;
+    margin-bottom: 25pt;
+  }
+  .title-page .meta-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 16pt;
+    margin: 20pt auto;
+    max-width: 520pt;
+    text-align: left;
+    font-size: 10pt;
+  }
+  .meta-box table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .meta-box td {
+    padding: 4pt 6pt;
+    border: none;
+  }
+  .meta-box td.label {
+    font-weight: bold;
+    color: #334155;
+    width: 32%;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    font-size: 8pt;
+    font-weight: 700;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .badge-high { background: #fee2e2; color: #991b1b; }
+  .badge-med { background: #fef3c7; color: #92400e; }
+  .badge-low { background: #dcfce7; color: #166534; }
+  .badge-pass { background: #dcfce7; color: #15803d; font-weight: bold; }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8pt 0 14pt 0;
+    font-size: 9pt;
+  }
+  table.data-table th, table.data-table td {
+    border: 1px solid #cbd5e1;
+    padding: 5pt 7pt;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.data-table th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 600;
+  }
+  table.data-table tr:nth-child(even) {
+    background: #f8fafc;
+  }
+  .callout {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 8pt 12pt;
+    margin: 10pt 0;
+    font-size: 9.5pt;
+    border-radius: 0 6px 6px 0;
+  }
+  .callout-title {
+    font-weight: bold;
+    color: #1e40af;
+    margin-bottom: 4pt;
+  }
+  .code-block {
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 8.5pt;
+    padding: 8pt 10pt;
+    border-radius: 6px;
+    margin: 8pt 0;
+    white-space: pre-wrap;
+    line-height: 1.35;
+  }
+  .metric-card {
+    display: inline-block;
+    width: 22%;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8pt 4pt;
+    text-align: center;
+    margin-right: 2%;
+    margin-bottom: 8pt;
+  }
+  .metric-val {
+    font-size: 14pt;
+    font-weight: bold;
+    color: #2563eb;
+  }
+  .metric-lbl {
+    font-size: 7.5pt;
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<!-- TITLE PAGE -->
+<div class="title-page">
+  <div style="font-size: 11pt; font-weight: bold; color: #64748b; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12pt;">
+    Academic Project Reference & Knowledge Base
+  </div>
+  <h1>PrismClause</h1>
+  <div class="subtitle">Terms of Service Red Flag Scanner & Legal Intelligence System</div>
+
+  <div style="margin: 15pt 0;">
+    <span class="badge" style="background:#e0e7ff; color:#3730a3; padding: 4px 10px; font-size: 9pt;">RAG Pipeline</span>
+    <span class="badge" style="background:#e0e7ff; color:#3730a3; padding: 4px 10px; font-size: 9pt;">LangGraph DAG</span>
+    <span class="badge" style="background:#e0e7ff; color:#3730a3; padding: 4px 10px; font-size: 9pt;">DeBERTa NLI Verification</span>
+    <span class="badge" style="background:#e0e7ff; color:#3730a3; padding: 4px 10px; font-size: 9pt;">Zero-Retention Privacy</span>
+  </div>
+
+  <div class="meta-box">
+    <table>
+      <tr>
+        <td class="label">Course Title:</td>
+        <td>Generative and Agentic Artificial Intelligence Lab (<code>AD124PE508.2</code>)</td>
+      </tr>
+      <tr>
+        <td class="label">Class & Term:</td>
+        <td>T.Y. B.Tech (Artificial Intelligence & Data Science), Semester V</td>
+      </tr>
+      <tr>
+        <td class="label">Academic Year:</td>
+        <td>2026 – 2027</td>
+      </tr>
+      <tr>
+        <td class="label">Institution:</td>
+        <td>D. Y. Patil College of Engineering, Sector 29, Akurdi, Pune – 411044</td>
+      </tr>
+      <tr>
+        <td class="label">Department:</td>
+        <td>Department of Artificial Intelligence and Data Science</td>
+      </tr>
+      <tr>
+        <td class="label">Head of Department:</td>
+        <td>Dr. V. G. Kottawar</td>
+      </tr>
+      <tr>
+        <td class="label">Project Guide:</td>
+        <td>[Faculty Project Guide Name]</td>
+      </tr>
+      <tr>
+        <td class="label">Prepared By:</td>
+        <td>[Student Name(s) & Roll Number(s)]</td>
+      </tr>
+    </table>
+  </div>
+
+  <div style="margin-top: 25pt; font-size: 9pt; color: #64748b;">
+    Single Source of Truth compiled from verified codebase implementation at <code>D:TOS red flag scanner</code>.<br>
+    Includes complete architectural diagrams, technology stacks, evaluation metrics, and college syllabus mapping.
+  </div>
+</div>
+
+<!-- SECTION 1: EXECUTIVE SUMMARY -->
+<h2>1. Executive Summary & Problem Formulation</h2>
+<p>
+  Consumer digital agreements (Terms of Service, Privacy Policies, EULAs) routinely exceed 10,000 words of dense legalese. Consumers overwhelmingly click "I Agree" without reading, inadvertently surrendering class action rights, granting worldwide intellectual property licenses over their data, and enrolling in recurring payment billing.
+</p>
+<p>
+  Standard commercial LLMs applied naively to this problem suffer from three fatal flaws: <strong>(1) Lost in the Middle attention degradation</strong> on 50-page agreements, <strong>(2) Hallucinations and false statutory claims</strong>, and <strong>(3) Absence of objective factual verification</strong>.
+</p>
+<p>
+  <strong>PrismClause</strong> resolves these challenges through a <strong>Compound AI System</strong> combining deterministic heuristic analysis with an evidence-grounded Retrieval-Augmented Generation (RAG) architecture and local cross-encoder Natural Language Inference (NLI) verification.
+</p>
+
+<div style="margin: 12pt 0;">
+  <div class="metric-card">
+    <div class="metric-val">669 / 669</div>
+    <div class="metric-lbl">Tests Passed (100%)</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-val">99.00%</div>
+    <div class="metric-lbl">Ranking Precision@5</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-val">92.06%</div>
+    <div class="metric-lbl">Change Macro-F1</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-val">14</div>
+    <div class="metric-lbl">Legal Risk Rules</div>
+  </div>
+</div>
+
+<!-- SECTION 2: SYSTEM ARCHITECTURE -->
+<h2>2. Multi-Tier System Architecture</h2>
+<p>
+  The system decouples fast deterministic scanning, dense vector retrieval, and generative reasoning into three coordinated tiers:
+</p>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width: 22%;">System Tier</th>
+      <th style="width: 28%;">Technology & Port</th>
+      <th>Key Architectural Responsibilities</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Client Tier</strong></td>
+      <td>Web App (Vanilla HTML5/CSS3)<br>Chrome Extension (MV3)</td>
+      <td>Provides a focused Analyze-only dashboard and in-situ DOM text extraction. Enforces tab isolation and zero client credential exposure.</td>
+    </tr>
+    <tr>
+      <td><strong>API Gateway Tier</strong></td>
+      <td>Node.js Express 5<br><code>http://127.0.0.1:3000</code></td>
+      <td>Executes SSRF-safe URL fetching, PDF buffer extraction, 14-category risk heuristics, legal readability scoring, and LangGraph state machine DAG orchestration.</td>
+    </tr>
+    <tr>
+      <td><strong>AI Microservice Tier</strong></td>
+      <td>Python 3.13 FastAPI / Uvicorn<br><code>http://127.0.0.1:8000</code></td>
+      <td>Internal microservice protected by <code>X-Internal-Token</code>. Runs Sentence Transformers (<code>all-MiniLM-L6-v2</code>), ephemeral ChromaDB, and DeBERTa-v3 cross-encoder NLI.</td>
+    </tr>
+    <tr>
+      <td><strong>Generative Cloud Tier</strong></td>
+      <td>Google Gemini API<br><code>gemini-2.5-pro</code></td>
+      <td>Performs evidence-bounded natural language synthesis governed by LangChain ChatPromptTemplate and structured Zod output schemas.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECTION 3: 14 LEGAL RISK CATEGORIES -->
+<h2>3. Deterministic Legal Risk Taxonomy</h2>
+<p>
+  Implemented in <code>backend/src/analysis/rule-engine/rule-definitions.js</code>, the heuristic engine flags dangerous clauses with zero network dependency:
+</p>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width: 25%;">Category ID</th>
+      <th style="width: 12%;">Severity</th>
+      <th style="width: 12%;">Confidence</th>
+      <th>Core Legal Risk Flagged</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ARBITRATION</code></td><td><span class="badge badge-high">HIGH</span></td><td>0.95</td><td>Mandatory binding private arbitration waiving court trial rights.</td></tr>
+    <tr><td><code>CLASS_ACTION_WAIVER</code></td><td><span class="badge badge-high">HIGH</span></td><td>0.94</td><td>Waiver of right to participate in collective lawsuits or class actions.</td></tr>
+    <tr><td><code>USER_CONTENT_RIGHTS</code></td><td><span class="badge badge-high">HIGH</span></td><td>0.91</td><td>Broad, perpetual, royalty-free license to user-uploaded media.</td></tr>
+    <tr><td><code>AUTO_RENEWAL</code></td><td><span class="badge badge-med">MEDIUM</span></td><td>0.93</td><td>Automatic recurring billing without explicit re-authorization.</td></tr>
+    <tr><td><code>DATA_RETENTION</code></td><td><span class="badge badge-med">MEDIUM</span></td><td>0.88</td><td>Post-termination retention of personal data and activity records.</td></tr>
+    <tr><td><code>ACCOUNT_CONTROL</code></td><td><span class="badge badge-high">HIGH</span></td><td>0.92</td><td>Immediate suspension or freezing of accounts without prior notice.</td></tr>
+    <tr><td><code>TERMINATION_RIGHTS</code></td><td><span class="badge badge-med">MEDIUM</span></td><td>0.89</td><td>Unilateral termination of service by provider at will without cause.</td></tr>
+    <tr><td><code>LIABILITY_LIMITATIONS</code></td><td><span class="badge badge-high">HIGH</span></td><td>0.94</td><td>Broad consequential damage waivers and nominal recovery caps.</td></tr>
+    <tr><td><code>INDEMNIFICATION</code></td><td><span class="badge badge-high">HIGH</span></td><td>0.95</td><td>User obligates to defend company and pay company legal fees.</td></tr>
+    <tr><td><code>PRIVACY_DATA_SHARING</code></td><td><span class="badge badge-med">MEDIUM</span></td><td>0.89</td><td>Commercial sharing or distribution of telemetry with third parties.</td></tr>
+    <tr><td><code>GOVERNING_LAW</code></td><td><span class="badge badge-low">LOW</span></td><td>0.90</td><td>Designates remote jurisdiction and exclusive court venue.</td></tr>
+    <tr><td><code>UNILATERAL_CHANGES</code></td><td><span class="badge badge-high">HIGH</span></td><td>0.93</td><td>Changes effective immediately; continued use deemed acceptance.</td></tr>
+    <tr><td><code>DISPUTE_RESOLUTION</code></td><td><span class="badge badge-med">MEDIUM</span></td><td>0.88</td><td>Pre-dispute informal negotiation periods and shortened limitation windows.</td></tr>
+    <tr><td><code>REFUND_RESTRICTIONS</code></td><td><span class="badge badge-high">HIGH</span></td><td>0.94</td><td>Strict no-refund policies and forfeiture of prorated subscription fees.</td></tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<!-- SECTION 4: AI & RAG PIPELINE -->
+<h2>4. Generative AI, RAG & Verification Engineering</h2>
+
+<h3>4.1 Dense Vector Retrieval & Ephemeral ChromaDB</h3>
+<p>
+  Clauses are segmented into legal provisions and embedded into 384-dimensional dense vectors via <code>sentence-transformers/all-MiniLM-L6-v2</code>. Vector comparison is computed via cosine similarity:
+</p>
+<div class="code-block">CosineSimilarity(u, v) = (u · v) / (||u|| ||v||)</div>
+<p>
+  To uphold the <strong>Zero-Retention Privacy Policy</strong>, collections are created in-memory using <code>chromadb.EphemeralClient</code>. Upon Q&A completion, an unconditional <code>finally</code> block executes <code>DELETE /ai/vectors/{id}</code>, immediately destroying all embeddings.
+</p>
+
+<h3>4.2 Structured Output Schema (Zod)</h3>
+<p>
+  The model output is strictly validated using LangChain's <code>withStructuredOutput(qaAnswerSchema)</code>:
+</p>
+<div class="code-block">export const qaAnswerSchema = z.object({
+  answer: z.string().min(1),
+  grounded: z.boolean(),
+  confidence: z.number().min(0.0).max(1.0),
+  relevantClauseIds: z.array(z.string()).default([])
+});</div>
+
+<h3>4.3 DeBERTa-v3 Cross-Encoder Factual Verification</h3>
+<p>
+  Unlike bi-encoders which process texts separately, the cross-encoder (<code>cross-encoder/nli-deberta-v3-base</code>) feeds concatenated premise and hypothesis simultaneously through all attention layers, computing token-to-token cross-attention:
+</p>
+<div class="code-block">Softmax([z_entail, z_neutral, z_contradict])
+- P(entailment) >= 0.60  --> SUPPORTED
+- P(contradiction) > 0.40 --> CONTRADICTED (Hallucination Alert)
+- Otherwise               --> UNCERTAIN</div>
+
+<h3>4.4 LangGraph State Machine DAG & Refusal Invariant</h3>
+<p>
+  Orchestrated via <code>@langchain/langgraph</code> across 6 nodes: <code>validate_input</code> &rarr; <code>prepare_context</code> &rarr; <code>generate_answer</code> &rarr; <code>validate_grounding</code> &rarr; <code>verify_nli</code> &rarr; <code>format_response</code>.
+</p>
+<div class="callout">
+  <div class="callout-title">Critical Architectural Invariant: The Refusal Guard</div>
+  When Gemini correctly refuses an out-of-scope question (e.g. <em>"What is the refund policy?"</em> on a policy that omits refunds), its answer states: <em>"The document does not mention refunds."</em> If tested against the retrieved clauses, DeBERTa would evaluate whether the clauses prove the absence of refunds, falsely flagging a contradiction. PrismClause's conditional edge <code>routeAfterGrounding</code> detects <code>grounded === false</code> and <strong>skips NLI verification</strong>, preserving honest refusals.
+</div>
+
+<!-- SECTION 5: COMPLETE TECHNOLOGY STACK -->
+<h2>5. Complete Verified Technology Stack</h2>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width: 25%;">Technology</th>
+      <th style="width: 18%;">Version / Spec</th>
+      <th style="width: 25%;">Layer / Module</th>
+      <th>Architectural Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Node.js</strong></td><td>v22.23.2 LTS</td><td>Gateway Runtime</td><td>High-concurrency async I/O, native ESM, native <code>node:test</code> runner.</td></tr>
+    <tr><td><strong>Express</strong></td><td>5.2.1</td><td>Gateway Server</td><td>Modular routing, error boundaries, rate limiting, and security headers.</td></tr>
+    <tr><td><strong>Python</strong></td><td>3.13.2</td><td>AI Microservice</td><td>Host runtime for PyTorch, Transformers, ChromaDB, and FastAPI.</td></tr>
+    <tr><td><strong>FastAPI / Uvicorn</strong></td><td>0.162.0 / 0.54.0</td><td>AI Microservice API</td><td>Asynchronous REST server hosting embedding and NLI endpoints.</td></tr>
+    <tr><td><strong>Google Gemini</strong></td><td>gemini-2.5-pro</td><td>Generative LLM</td><td>Evidence-bounded synthesis with structured JSON output parsing.</td></tr>
+    <tr><td><strong>LangChain.js</strong></td><td>^1.4.1</td><td>LLM Primitives</td><td>Prompt templating, model adapter, and structured output binding.</td></tr>
+    <tr><td><strong>LangGraph.js</strong></td><td>^1.7.4</td><td>Agentic State DAG</td><td>StateGraph orchestrating multi-step RAG with dynamic branch routing.</td></tr>
+    <tr><td><strong>all-MiniLM-L6-v2</strong></td><td>384-dimensional</td><td>Bi-Encoder Embeddings</td><td>Fast semantic clause retrieval over 1,000+ legal provisions.</td></tr>
+    <tr><td><strong>ChromaDB</strong></td><td>1.5.9 (Ephemeral)</td><td>Vector Database</td><td>Memory-only ephemeral collections purged after each request.</td></tr>
+    <tr><td><strong>nli-deberta-v3-base</strong></td><td>Cross-Encoder</td><td>Factual Verification</td><td>Calculates mathematical entailment probabilities on standard CPU.</td></tr>
+    <tr><td><strong>Zod</strong></td><td>4.6.7</td><td>Schema Validation</td><td>Strict schema enforcement on LLM structured JSON responses.</td></tr>
+    <tr><td><strong>Helmet</strong></td><td>8.1.0</td><td>HTTP Security</td><td>Sets CSP, HSTS, frameguard, and X-Content-Type security headers.</td></tr>
+    <tr><td><strong>express-rate-limit</strong></td><td>8.3.2</td><td>DoS Protection</td><td>Tiered rate limiting across ingestion and analysis endpoints.</td></tr>
+    <tr><td><strong>pdf-parse</strong></td><td>1.1.1</td><td>PDF Processing</td><td>In-memory buffer extraction with magic-byte header validation.</td></tr>
+    <tr><td><strong>Cheerio</strong></td><td>1.2.0</td><td>DOM Extraction</td><td>Fast HTML text extraction stripping navigation, ads, and footers.</td></tr>
+  </tbody>
+</table>
+
+<!-- SECTION 6: TESTING & EVALUATION -->
+<h2>6. Testing, Quality Assurance & Quantitative Benchmarks</h2>
+<p>
+  PrismClause was subjected to rigorous automated testing and quantitative academic benchmarking:
+</p>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Evaluation Dimension</th>
+      <th>Test Framework</th>
+      <th>Evaluated Units</th>
+      <th>Target Metric</th>
+      <th>Actual Result</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Backend Gateway Tests</strong></td>
+      <td><code>node:test</code> (Node v22)</td>
+      <td>40 test suites</td>
+      <td>100% Pass</td>
+      <td><strong>596 / 596 Passed</strong></td>
+      <td><span class="badge badge-pass">PASS</span></td>
+    </tr>
+    <tr>
+      <td><strong>AI Microservice Tests</strong></td>
+      <td>Pytest (Python 3.13)</td>
+      <td>5 test suites</td>
+      <td>100% Pass</td>
+      <td><strong>73 / 73 Passed</strong></td>
+      <td><span class="badge badge-pass">PASS</span></td>
+    </tr>
+    <tr>
+      <td><strong>Combined Test Suite</strong></td>
+      <td>Cross-Stack CLI</td>
+      <td>45 test suites</td>
+      <td>100% Pass</td>
+      <td><strong>669 / 669 Passed</strong></td>
+      <td><span class="badge badge-pass">PASS</span></td>
+    </tr>
+    <tr>
+      <td><strong>Personalized Ranking P@5</strong></td>
+      <td><code>scripts/evaluate.js</code></td>
+      <td>20 Scenarios (k=5)</td>
+      <td>&ge; 85.00%</td>
+      <td><strong>99.00%</strong></td>
+      <td><span class="badge badge-pass">PASS</span></td>
+    </tr>
+    <tr>
+      <td><strong>Personalized Ranking R@5</strong></td>
+      <td><code>scripts/evaluate.js</code></td>
+      <td>20 Scenarios (k=5)</td>
+      <td>&ge; 85.00%</td>
+      <td><strong>99.00%</strong></td>
+      <td><span class="badge badge-pass">PASS</span></td>
+    </tr>
+    <tr>
+      <td><strong>Change Magnitude Macro-F1</strong></td>
+      <td><code>scripts/evaluate.js</code></td>
+      <td>30 Clause Pairs</td>
+      <td>&ge; 85.00%</td>
+      <td><strong>92.06%</strong></td>
+      <td><span class="badge badge-pass">PASS</span></td>
+    </tr>
+    <tr>
+      <td><strong>User Risk Delta Macro-F1</strong></td>
+      <td><code>scripts/evaluate.js</code></td>
+      <td>30 Clause Pairs</td>
+      <td>&ge; 85.00%</td>
+      <td><strong>100.00%</strong></td>
+      <td><span class="badge badge-pass">PASS</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<!-- SECTION 7: COLLEGE SYLLABUS & REPORT GUIDE -->
+<h2>7. College Syllabus & Course Outcome (CO) Mapping</h2>
+<p>
+  Directly mapped to the syllabus of <strong>D. Y. Patil College of Engineering, Akurdi, Pune</strong> for the course <strong>Generative and Agentic Artificial Intelligence Lab (<code>AD124PE508.2</code>)</strong>:
+</p>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width: 10%;">CO</th>
+      <th style="width: 45%;">Course Outcome Description</th>
+      <th style="width: 10%;">Level</th>
+      <th>Implementation Justification in PrismClause</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>CO1</strong></td>
+      <td>Explain and demonstrate fundamental concepts of GenAI, Agentic AI, and prompt engineering.</td>
+      <td>BTL2</td>
+      <td>Evidence-grounded prompt templates, system instructions, and Zod output schemas.</td>
+    </tr>
+    <tr>
+      <td><strong>CO2</strong></td>
+      <td>Apply Python programming, data handling, and API integration for AI automation.</td>
+      <td>BTL3</td>
+      <td>FastAPI microservice integrating Sentence Transformers, ChromaDB, and DeBERTa on CPU.</td>
+    </tr>
+    <tr>
+      <td><strong>CO3</strong></td>
+      <td>Design AI agents capable of reasoning using LangChain or similar frameworks.</td>
+      <td>BTL4</td>
+      <td>LangChain.js model adapter and LangGraph StateGraph with strongly typed state annotations.</td>
+    </tr>
+    <tr>
+      <td><strong>CO4</strong></td>
+      <td>Develop and evaluate RAG systems integrating embeddings, chunking, and prompting.</td>
+      <td>BTL5</td>
+      <td>Dense vector RAG with <code>all-MiniLM-L6-v2</code>, ephemeral ChromaDB, and adjacent boundary expansion.</td>
+    </tr>
+    <tr>
+      <td><strong>CO5</strong></td>
+      <td>Create collaborative multi-agent systems applying agentic design patterns and ethics.</td>
+      <td>BTL6</td>
+      <td>Adversarial verification coupling Gemini generation with DeBERTa NLI auditing and zero retention.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECTION 8: TOP VIVA DEFENSE QUESTIONS -->
+<h2>8. Top 5 Viva Defense Questions & Answers</h2>
+<div class="callout">
+  <div class="callout-title">Q1: Why use both a Bi-Encoder and a Cross-Encoder?</div>
+  <strong>Answer:</strong> Bi-encoders (<code>all-MiniLM-L6-v2</code>) encode text independently into fixed embeddings in O(N) time, enabling sub-millisecond candidate retrieval via dot products over 1,000 clauses. However, bi-encoders miss token-to-token cross-interactions. The Cross-Encoder (<code>nli-deberta-v3-base</code>) feeds concatenated premise and hypothesis simultaneously through all attention layers (O(L^2)), providing unmatched factual verification on standard CPUs in 1.5–3 seconds.
+</div>
+
+<div class="callout">
+  <div class="callout-title">Q2: Why is RAG necessary instead of feeding the whole document into an LLM?</div>
+  <strong>Answer:</strong> Legal agreements frequently exceed 10,000 words. Feeding the entire text causes severe attention degradation ("lost in the middle"), inflates token costs, increases latency, and increases hallucination risks. RAG retrieves the top-5 relevant clauses, bounding Gemini's context window and providing verifiable clause citations.
+</div>
+
+<div class="callout">
+  <div class="callout-title">Q3: Why skip NLI verification when grounded is false?</div>
+  <strong>Answer:</strong> A valid refusal states that the document does not mention the subject. Because the retrieved clauses discuss other topics, testing this refusal hypothesis against the clauses causes DeBERTa to flag a false contradiction. Skipping NLI on refusals preserves honesty and prevents false-alarm penalties.
+</div>
+
+<div class="callout">
+  <div class="callout-title">Q4: How does the system enforce Zero-Retention Privacy?</div>
+  <strong>Answer:</strong> ChromaDB runs in RAM via <code>chromadb.EphemeralClient</code> and collections are deleted in <code>finally</code> blocks. LangGraph state is strictly ephemeral in process memory without persistent checkpointers. No contract text or embeddings are written to disk.
+</div>
+
+<div class="callout">
+  <div class="callout-title">Q5: How does the system prevent duplicate Gemini API calls on failures?</div>
+  <strong>Answer:</strong> <code>executeLangGraphQa</code> maintains an at-most-once call boundary variable. If a downstream node fails after Gemini has answered, the catch block recovers the existing answer with NLI marked <code>SKIPPED</code> rather than re-querying the Gemini API.
+</div>
+
+<!-- SECTION 9: MISSING INFO CHECKLIST -->
+<h2>9. Student Action Checklist Before Submission</h2>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width: 35%;">Required Submission Item</th>
+      <th style="width: 25%;">Where to Insert</th>
+      <th>Action Required by Student</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Student Names & Roll Numbers</strong></td>
+      <td>Cover Page, Certificate</td>
+      <td>Insert full names and roll numbers for team members A, B, C, D.</td>
+    </tr>
+    <tr>
+      <td><strong>Project Guide Name</strong></td>
+      <td>Cover Page, Certificate</td>
+      <td>Insert faculty guide name and department designation.</td>
+    </tr>
+    <tr>
+      <td><strong>Submission Dates</strong></td>
+      <td>Certificate, Log Book</td>
+      <td>Insert exact month/day for synopsis and final viva submission.</td>
+    </tr>
+    <tr>
+      <td><strong>Figure 4.1 to 4.6 Screenshots</strong></td>
+      <td>Report Chapter 4</td>
+      <td>Capture live UI screenshots (Dashboard, URL Ingestion, PDF Ingestion, Q&A, NLI Badge, Extension).</td>
+    </tr>
+    <tr>
+      <td><strong>Log Book Signatures</strong></td>
+      <td>Log Book Template</td>
+      <td>Print official log book and obtain regular guide review signatures.</td>
+    </tr>
+  </tbody>
+</table>
+
+</body>
+</html>

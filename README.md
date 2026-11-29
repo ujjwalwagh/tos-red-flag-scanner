@@ -14,8 +14,9 @@ Standard LLM solutions suffer from hallucinations, token truncation on 500+ clau
 1. Automatic detection and in-situ extraction of legal policies directly from live websites.
 2. 14-category deterministic legal risk scoring.
 3. Bounded semantic vector retrieval (up to 1,000 clauses).
-4. Evidence-constrained Gemini Q&A.
-5. Independent Cross-Encoder DeBERTa NLI verification to ensure answers are factually entailed by the original contract text.
+4. Dedicated ToS Analysis Agent coordinating LangChain tools and LangGraph state orchestration.
+5. Evidence-constrained Gemini Q&A with at-most-once LLM quota protection.
+6. Independent Cross-Encoder DeBERTa NLI verification to ensure answers are factually entailed by the original contract text.
 
 ---
 
@@ -27,12 +28,13 @@ Standard LLM solutions suffer from hallucinations, token truncation on 500+ clau
   - **Raw Text Area:** Paste contract text directly for instant clause segmentation and evaluation.
 - **14-Category Deterministic Risk Engine:** Instantly evaluates arbitration clauses, class action waivers, unilateral modification terms, auto-renewals, and broad content licensing without relying on external network calls.
 - **Readability & Grade-Level Scoring:** Computes Flesch Reading Ease and Flesch-Kincaid Grade Level scores to quantify legal obscurity.
-- **Evidence-Grounded Q&A:** Google Gemini answers user questions in plain English strictly using retrieved contract provisions.
+- **Dedicated ToS Analysis Agent Coordinator:** Centralized agent coordinator (`backend/src/rag/agent/tos-analysis-agent.js`) that manages user intent classification, selects and executes LangChain tools (`search_clauses`, `analyze_risk`, `verify_grounding`), and drives the compiled LangGraph workflow with strict controller feature flags.
+- **LangGraph.js State Machine Orchestration:** Evidence-grounded multi-node state graph (`backend/src/rag/langgraph/`) managing input validation, tool reasoning, context preparation, answer generation, and grounding verification with an explicit refusal invariant.
 - **Independent DeBERTa NLI Verification:** Local cross-encoder (`cross-encoder/nli-deberta-v3-base`) independently verifies whether Gemini's answer is factually entailed by the source clause, flagging contradictions and unverified claims.
 - **Accurate Cosine Similarity Scores:** Formats genuine cosine similarity percentages (`81%`, `74%`) for cited clauses without fabricated scores.
 - **Zero-Retention Privacy Runtime:** No raw agreements, user questions, or embeddings are permanently stored on disk. Ephemeral ChromaDB collections are created in memory and deleted immediately after query completion.
-- **Manifest V3 Chrome Extension:** One-click legal link discovery on active browser tabs, in-situ text extraction, document isolation, and inline risk analysis.
-- **Dual-Engine Q&A Architecture:** Features both a proven procedural RAG pipeline and the **PrismClause ToS Analysis Agent** (`backend/src/rag/agent/`), which coordinates reusable LangChain tools, Zod schemas, and an evidence-grounded 9-stage **LangGraph.js State Machine DAG** (`backend/src/rag/langgraph/`) with dynamic tool execution, grounding validation, and DeBERTa NLI verification (`ENABLE_LANGGRAPH_QA`).
+- **Manifest V3 Chrome Extension:** One-click legal link discovery on active browser tabs, in-situ text extraction, document isolation, dynamic backend settings, and inline risk analysis.
+- **API Bearer Authentication:** Enforces optional API Bearer token authentication (`ENABLE_API_AUTH`) to protect backend scanning and Q&A endpoints, with complete options configuration in the Chrome extension and web app client.
 - **At-Most-Once LLM Quota Protection:** Dual-engine integration safeguards prevent duplicate Gemini calls during downstream verification or network failures.
 - **Supporting Headless Domain APIs:** The backend retains modular, headless REST APIs for statutory compliance auditing (US, CA, EU, UK, IN), contract negotiation redline diffing, and sector benchmarking.
 
@@ -43,12 +45,12 @@ Standard LLM solutions suffer from hallucinations, token truncation on 500+ clau
 - **Chrome & Edge Extension:** Manifest V3, ES Modules, `chrome.scripting`, `chrome.storage.session`, `chrome.storage.local`.
 - **Frontend Web App:** Vanilla HTML5, CSS3 Glassmorphism design system, ES6+ JavaScript, Centralized `api-client.js`.
 - **Backend API Gateway:** Node.js v22+, Express 5, Helmet, Express-Rate-Limit, Axios, Cheerio.
-- **RAG & Agentic Orchestration:** LangChain.js (`@langchain/core`, `@langchain/google-genai`), LangGraph.js (`@langchain/langgraph`), Zod structured schema validation.
+- **RAG & Agentic Orchestration:** Dedicated ToS Analysis Agent (`tosAnalysisAgent`), LangChain.js (`@langchain/core`, `@langchain/google-genai`), LangGraph.js (`@langchain/langgraph`), Zod structured schema validation.
 - **AI Microservice:** Python 3.13+, FastAPI, Uvicorn, PyTorch (CPU inference).
 - **Embeddings & Vector Store:** `sentence-transformers/all-MiniLM-L6-v2` (384-dimensional dense vectors), ChromaDB (ephemeral in-memory collections).
 - **NLI Verification:** `cross-encoder/nli-deberta-v3-base` (Sequence classification on CPU).
-- **Generative AI Provider:** Google Gemini API (`gemini-2.5-pro` with automatic fallback to `gemini-3.5-flash-lite`, and `NullProvider` zero-key fallback).
-- **Testing:** Node.js native test runner (`node:test`, 596 tests across 40 suites), Pytest (73 tests across 5 suites). Total: **669 passing tests (100% pass rate)**.
+- **Generative AI Provider:** Google Gemini API (`gemini-2.5-pro` with automatic fallback to `gemini-2.0-flash` / `gemini-1.5-flash`, and `NullProvider` zero-key fallback).
+- **Testing:** Node.js native test runner (`node:test`, 647 tests across 42 suites), Pytest (73 tests across 5 suites). Total: **720 passing tests (100% pass rate)**.
 
 ---
 
@@ -60,16 +62,18 @@ Standard LLM solutions suffer from hallucinations, token truncation on 500+ clau
          │ chrome.scripting (On-demand DOM extraction)
          ▼
 [ Chrome MV3 Extension ] ────────┐
-(popup.js / service-worker.js)   │  HTTP / REST (JSON)
+(popup.js / service-worker.js)   │  HTTP / REST (JSON with Bearer Auth)
                                  ▼
 [ Web Application (Analyze) ] ──► [ Node.js Express Backend ] (127.0.0.1:3000)
 (app.js / index.html)              │  - Ingestion (PDF / URL / Text)
                                    │  - Deterministic Risk Engine (14 Categories)
                                    │  - Readability Scoring (Flesch-Kincaid)
-                                   │  - Dual-Engine Q&A Orchestrator:
-                                   │      ├─ Engine 1: Procedural RAG Pipeline
-                                   │      └─ Engine 2: LangGraph State Machine DAG
-                                   │  - Supporting Headless APIs (Compliance, Negotiation)
+                                   │  - Dedicated ToS Analysis Agent:
+                                   │      ├─ Coordinator: tosAnalysisAgent (backend/src/rag/agent/)
+                                   │      ├─ LangChain Tools (search_clauses, analyze_risk, verify_grounding)
+                                   │      ├─ LangGraph State Machine DAG (Routing, Grounding, NLI Gate)
+                                   │      └─ Fallback: Procedural RAG Pipeline
+                                   │  - Supporting Headless APIs (Compliance, Negotiation, Benchmarks)
                                    │
                                    ▼ HTTP / REST (Internal Bridge, Header: X-Internal-Token)
                              [ Python AI Microservice ] (127.0.0.1:8000)
@@ -91,6 +95,7 @@ D:\TOS red flag scanner/
 │   ├── start.js                     # Unified concurrent process manager (npm start)
 │   ├── test-all.js                  # Master Node.js test runner
 │   ├── evaluate.js                  # Quantitative academic evaluation benchmark runner
+│   ├── smoke-test.mjs               # End-to-end local smoke test script
 │   └── generate-token.mjs           # Cryptographic token generator
 │
 ├── frontend/                        # Web client (Analyze-Only Interface)
@@ -118,7 +123,7 @@ D:\TOS red flag scanner/
 │   │   │   ├── langchain/           # Tools, schemas (Zod), and model adapter
 │   │   │   └── langgraph/           # State annotation, 9 graph nodes, conditional routing
 │   │   └── security/                # CORS, Bearer auth, tiered rate limits, origin validator
-│   └── tests/                       # 42 Node.js test suites (641 passing tests)
+│   └── tests/                       # 42 Node.js test suites (647 passing tests)
 │
 ├── ai-service/                      # Python FastAPI microservice (127.0.0.1:8000)
 │   ├── app/
@@ -130,7 +135,7 @@ D:\TOS red flag scanner/
 │   │   │   ├── vector_store.py      # ChromaDB ephemeral vector store service
 │   │   │   └── nli_service.py       # DeBERTa-v3 NLI verification engine
 │   │   └── routers/                 # Vector and NLI API endpoints
-│   └── tests/                       # 3 Pytest suites (73 passing tests)
+│   └── tests/                       # 5 Pytest suites (73 passing tests)
 │
 ├── extension/                       # Chrome & Edge Manifest V3 Extension
 │   ├── manifest.json                # MV3 extension manifest with options_ui
@@ -144,7 +149,7 @@ D:\TOS red flag scanner/
 │   ├── content/                     # In-situ legal link detection & DOM extraction
 │   └── utils/                       # Detection heuristics & backend configuration
 │
-└── docs/                            # Consolidated Master Documentation
+└── docs/                            # Project Documentation Package
     ├── ARCHITECTURE.md              # Technical architecture & RAG lifecycle specification
     ├── API_REFERENCE.md             # Complete REST API reference (UI & Supporting APIs)
     ├── SECURITY.md                  # Zero-retention model, SSRF defenses & Bearer auth
@@ -152,9 +157,12 @@ D:\TOS red flag scanner/
     ├── ACADEMIC_ALIGNMENT.md        # Academic alignment, viva defense guide & RAG theory
     ├── RELEASE_CHECKLIST.md         # Pre-flight release verification checklist
     ├── ui-ux.md                     # UI/UX design tokens and Analyze interface specification
-    └── archive/                     # Historical project milestones & audit records
-        ├── phases/                  # Historical phase specifications (Phases 1–9.5)
-        └── phase-8c/                # Historical security assessment & auth design notes
+    └── project_context/             # Comprehensive Project Knowledge Base & Submission Docs
+        ├── PROJECT_CONTEXT.md       # Master Single Source of Truth
+        ├── AI_IMPLEMENTATION.md     # Deep AI, RAG & NLI pipeline specifications
+        ├── SYSTEM_DESIGN.md         # Architectural diagrams and data flow contracts
+        ├── TESTING_AND_EVALUATION.md# Empirical quantitative benchmark results
+        └── REPORT_AND_SYNOPSIS_GUIDE.md # Academic report & viva preparation guide
 ```
 
 ---
@@ -214,7 +222,7 @@ For comprehensive setup details and troubleshooting, see [docs/DEVELOPMENT.md](d
 Execute the complete test suite across Node.js and Python:
 
 ```powershell
-# Run Node.js test suite (596 tests across 40 suites)
+# Run Node.js master test suite (647 tests across 42 suites)
 npm test
 
 # Run Python AI service test suite (73 tests across 5 suites)
@@ -224,7 +232,7 @@ npm test
 node scripts/evaluate.js
 ```
 
-**Total Automated Test Coverage:** **669 tests passing, 0 failing, 0 skipped (100% pass rate)**.
+**Total Automated Test Coverage:** **720 tests passing, 0 failing, 0 skipped (100% pass rate)**.
 
 ---
 
@@ -240,3 +248,4 @@ For in-depth technical specifications, refer to the consolidated documentation g
 | **[Developer & Operations Guide](docs/DEVELOPMENT.md)** | Step-by-step Windows provisioning, `.env` matrix, process manager, and test execution. |
 | **[Academic Alignment & Viva Guide](docs/ACADEMIC_ALIGNMENT.md)** | Mathematical formulations of RAG/NLI, IR benchmark metrics, and theoretical defense. |
 | **[Pre-Flight Release Checklist](docs/RELEASE_CHECKLIST.md)** | Authoritative verification checklist for local release and demonstration. |
+| **[Project Context Knowledge Base](docs/project_context/PROJECT_CONTEXT.md)** | Master single source of truth for academic reports, presentation, and viva defense. |

@@ -11,7 +11,7 @@
 All automated tests must pass with 100% success (zero failures, zero skips) before any release build or package distribution:
 
 > [!NOTE]
-> The table below captures the historical verification baseline. For the current production release verification, refer to [archive/phases/phase-9.5-release-readiness-audit.md](archive/phases/phase-9.5-release-readiness-audit.md), which certified the milestone baseline. The active codebase maintains **669 automated tests** (596 Node.js backend tests across 40 suites + 73 Python AI service tests across 5 files) with a 100% pass rate.
+> The active codebase maintains **720 automated tests** (647 Node.js backend tests across 42 suites + 73 Python AI service tests across 5 files) with a 100% pass rate. All suites execute in under 20 seconds.
 
 | Automated Verification Check | Execution Command | Required Result | Verified Result | Status |
 | :--- | :--- | :--- | :---: | :---: |
