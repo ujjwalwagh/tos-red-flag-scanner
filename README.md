@@ -1,6 +1,6 @@
-# PrismClause (ToS Red Flag Scanner)
+# ToS Red Flag Scanner
 
-**PrismClause** is an AI-powered document intelligence and legal risk analysis platform designed for consumer Terms of Service, Paid Subscription Agreements, and Privacy Policies. It combines high-precision deterministic legal heuristics with semantic vector search (ChromaDB + Sentence Transformers), Google Gemini generative AI explanations, and independent DeBERTa Natural Language Inference (NLI) cross-encoder verification.
+**ToS Red Flag Scanner** is an AI-powered document intelligence and legal risk analysis platform designed for consumer Terms of Service, Paid Subscription Agreements, and Privacy Policies. It combines high-precision deterministic legal heuristics with semantic vector search (ChromaDB + Sentence Transformers), Google Gemini generative AI explanations, and independent DeBERTa Natural Language Inference (NLI) cross-encoder verification.
 
 The platform provides a streamlined, **Analyze-only Web Application** and a companion **Manifest V3 Chrome Extension** operating on a unified, local-first backend with a zero-retention privacy runtime.
 
@@ -10,7 +10,7 @@ The platform provides a streamlined, **Analyze-only Web Application** and a comp
 
 Consumer legal agreements are intentionally long, dense, and difficult to comprehend. The average consumer agrees to dozens of contracts yearly—granting broad content licenses, waiving class action rights, consenting to aggressive tracking, and enrolling in automatic renewal subscriptions—without reading or understanding the terms.
 
-Standard LLM solutions suffer from hallucinations, token truncation on 500+ clause documents, and lack of factual verification. **PrismClause** solves this with a **grounded multi-tier architecture**:
+Standard LLM solutions suffer from hallucinations, token truncation on 500+ clause documents, and lack of factual verification. **ToS Red Flag Scanner** solves this with a **grounded multi-tier architecture**:
 1. Automatic detection and in-situ extraction of legal policies directly from live websites.
 2. 14-category deterministic legal risk scoring.
 3. Bounded semantic vector retrieval (up to 1,000 clauses).
@@ -117,7 +117,7 @@ D:\TOS red flag scanner/
 │   │   ├── ingestion/               # SSRF-safe URL fetching & PDF text extraction
 │   │   ├── negotiation/             # Supporting contract amendment & LCS redline differ
 │   │   ├── rag/                     # RAG orchestration & Agent architecture
-│   │   │   ├── agent/               # PrismClause ToS Analysis Agent coordinator
+│   │   │   ├── agent/               # ToS Analysis Agent coordinator
 │   │   │   │   ├── tos-analysis-agent.js
 │   │   │   │   └── index.js
 │   │   │   ├── langchain/           # Tools, schemas (Zod), and model adapter
