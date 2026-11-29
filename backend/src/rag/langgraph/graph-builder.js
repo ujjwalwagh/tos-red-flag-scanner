@@ -1,13 +1,16 @@
 /**
- * LangGraph StateGraph Builder for TOS Red Flag Scanner Q&A Pipeline (Phase 8B.2).
+ * LangGraph StateGraph Builder for PrismClause ToS Analysis Agent.
  *
- * Constructs and compiles the directed state machine for Q&A orchestration.
+ * Constructs and compiles the directed state machine for agentic Q&A orchestration.
  * Enforces zero-retention ephemeral execution (no persistent checkpoints, no disk storage).
  */
 
 import { StateGraph, START, END } from "@langchain/langgraph";
 import { QaGraphAnnotation } from "./state.js";
 import { validateInputNode } from "./nodes/validate-input.js";
+import { classifyIntentNode } from "./nodes/classify-intent.js";
+import { createReasonAndSelectToolsNode } from "./nodes/reason-and-select-tools.js";
+import { createExecuteToolsNode } from "./nodes/execute-tools.js";
 import { createPrepareContextNode } from "./nodes/prepare-context.js";
 import { createGenerateAnswerNode } from "./nodes/generate-answer.js";
 import { validateGroundingNode } from "./nodes/validate-grounding.js";
@@ -15,59 +18,82 @@ import { createVerifyNliNode } from "./nodes/verify-nli.js";
 import { formatResponseNode } from "./nodes/format-response.js";
 import {
   routeAfterValidation,
+  routeAfterIntent,
+  routeAfterReasoning,
+  routeAfterTools,
   routeAfterContext,
   routeAfterGrounding
 } from "./routing.js";
 
 /**
- * Builds and compiles the LangGraph Q&A state machine.
+ * Builds and compiles the LangGraph ToS Agent state machine.
  *
  * @param {Object} [options={}]
  * @param {Function} [options.retriever] - Optional clause retrieval function
  * @param {Function|Object} [options.generator] - Optional answer generator / mock
  * @param {Function|Object} [options.nliClient] - Optional NLI client / mock
+ * @param {Function} [options.toolSelector] - Optional custom tool reasoning planner
+ * @param {Map<string, Object>} [options.toolMap] - Optional pre-built tool registry
  * @param {Object} [options.modelOptions] - Options passed to ChatGoogle model adapter
  * @returns {import("@langchain/langgraph").CompiledStateGraph} Compiled ephemeral graph
  */
 export function buildQaGraph(options = {}) {
   const workflow = new StateGraph(QaGraphAnnotation)
-    // 1. Input Validation Node
+    // Stage 1: Input Validation Node
     .addNode("validate_input", validateInputNode)
 
-    // 2. Evidence Context Preparation Node
+    // Stage 2: Intent Classification Node
+    .addNode("classify_intent", classifyIntentNode)
+
+    // Stage 3: Agent Reasoning & Tool Selection Node
+    .addNode("reason_and_select_tools", createReasonAndSelectToolsNode(options))
+
+    // Stage 4: Tool Execution Node
+    .addNode("execute_tools", createExecuteToolsNode(options))
+
+    // Stage 5: Context Preparation Node
     .addNode("prepare_context", createPrepareContextNode(options))
 
-    // 3. Grounded Answer Generation Node
+    // Stage 6: Grounded Answer Generation Node
     .addNode("generate_answer", createGenerateAnswerNode(options))
 
-    // 4. Grounding & Clause Mapping Validation Node
+    // Stage 7: Grounding & Clause Mapping Validation Node
     .addNode("validate_grounding", validateGroundingNode)
 
-    // 5. Factual NLI Verification Node
+    // Stage 8: Factual NLI Verification Node
     .addNode("verify_nli", createVerifyNliNode(options))
 
-    // 6. Final API Response Formatter Node
+    // Stage 9: Final Response Formatter Node
     .addNode("format_response", formatResponseNode)
 
-    // Edge from START to input validation
+    // 1. START -> validate_input
     .addEdge(START, "validate_input")
 
-    // Conditional edge after validation (skips to response if input invalid)
+    // 2. validate_input -> classify_intent OR format_response
     .addConditionalEdges("validate_input", routeAfterValidation)
 
-    // Conditional edge after context preparation (routes to answer or error response)
+    // 3. classify_intent -> reason_and_select_tools OR format_response
+    .addConditionalEdges("classify_intent", routeAfterIntent)
+
+    // 4. reason_and_select_tools -> execute_tools OR prepare_context OR format_response
+    .addConditionalEdges("reason_and_select_tools", routeAfterReasoning)
+
+    // 5. execute_tools -> prepare_context OR format_response
+    .addConditionalEdges("execute_tools", routeAfterTools)
+
+    // 6. prepare_context -> generate_answer OR format_response
     .addConditionalEdges("prepare_context", routeAfterContext)
 
-    // Answer generation connects to grounding validation
+    // 7. generate_answer -> validate_grounding
     .addEdge("generate_answer", "validate_grounding")
 
-    // Conditional edge after grounding (runs NLI only if grounded; skips NLI on refusal/ungrounded)
+    // 8. validate_grounding -> verify_nli OR format_response (Refusal Invariant)
     .addConditionalEdges("validate_grounding", routeAfterGrounding)
 
-    // NLI verification connects to final response formatting
+    // 9. verify_nli -> format_response
     .addEdge("verify_nli", "format_response")
 
-    // Final response connects to END
+    // 10. format_response -> END
     .addEdge("format_response", END);
 
   // CRITICAL PRIVACY REQUIREMENT:
@@ -77,6 +103,7 @@ export function buildQaGraph(options = {}) {
 }
 
 /**
- * Pre-compiled default Q&A graph instance ready for stateless invocation.
+ * Pre-compiled default ToS Agent graph instance ready for stateless invocation.
  */
 export const defaultQaGraph = buildQaGraph();
+export const defaultAgentGraph = defaultQaGraph;

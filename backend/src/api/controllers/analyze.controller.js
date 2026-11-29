@@ -9,7 +9,8 @@ import { logAudit } from "../../utils/logger.js";
 import { config } from "../../config/env.js";
 import { aiClient } from "../../ai/ai-client.js";
 import { createAiProvider } from "../../ai/provider-factory.js";
-import { executeLangGraphQa } from "../../rag/langgraph/graph-runner.js";
+import { defaultLexicalRetriever } from "../../rag/langgraph/index.js";
+import { tosAnalysisAgent } from "../../rag/agent/index.js";
 
 /**
  * Controller for POST /api/analyze
@@ -398,10 +399,10 @@ export async function qaDocumentController(req, res, next) {
       else documentLabel = "Terms of Service";
     }
 
-    // Phase 8B.3: Controlled Dual-Engine Architecture via feature flag (default: false)
+    // Phase 8B.3: Controlled Dual-Engine Architecture via ToS Analysis Agent coordinator
     if (config.ai?.enableLangGraphQa === true) {
       try {
-        const langGraphResponse = await executeLangGraphQa({
+        const agentResponse = await tosAnalysisAgent.analyze({
           question,
           clauses: boundedClauses,
           policyText,
@@ -414,23 +415,23 @@ export async function qaDocumentController(req, res, next) {
           requestId
         });
 
-        if (langGraphResponse && langGraphResponse.success) {
+        if (agentResponse && agentResponse.success) {
           logAudit("qa_analyzed", {
             requestId,
-            engine: "langgraph",
+            engine: "tos_agent",
             questionLength: question.length,
-            grounded: langGraphResponse.qa?.grounded,
-            evidenceCount: langGraphResponse.qa?.evidence?.length || 0,
-            available: langGraphResponse.qa?.available,
-            nliStatus: langGraphResponse.qa?.nliValidation?.status
+            grounded: agentResponse.qa?.grounded,
+            evidenceCount: agentResponse.qa?.evidence?.length || 0,
+            available: agentResponse.qa?.available,
+            nliStatus: agentResponse.qa?.nliValidation?.status
           });
 
-          return res.status(200).json(langGraphResponse);
+          return res.status(200).json(agentResponse);
         }
-      } catch (graphErr) {
-        logAudit("qa_langgraph_fallback", {
+      } catch (agentErr) {
+        logAudit("qa_agent_fallback", {
           requestId,
-          error: graphErr?.message || "langgraph_execution_failed"
+          error: agentErr?.message || "agent_execution_failed"
         });
         // Graceful non-breaking fallback to the existing procedural pipeline below
       }
@@ -474,101 +475,7 @@ export async function qaDocumentController(req, res, next) {
     // Fallback: If vector retrieval returned no evidence (e.g. Python vector service offline or empty),
     // supply bounded request clauses directly as evidence to prevent Gemini starvation.
     if (retrievedEvidence.length === 0 && boundedClauses.length > 0) {
-      // Relevance ranking: prioritize clauses matching question keywords and operational procedures
-      const STOP_WORDS = new Set([
-        "a", "an", "the", "and", "or", "of", "to", "in", "on", "at", "for", "with",
-        "from", "by", "is", "are", "was", "were", "be", "been", "being",
-        "can", "could", "may", "might", "will", "would", "shall", "should", "must",
-        "do", "does", "did", "have", "has", "had", "how", "what", "when", "where",
-        "who", "why", "which", "this", "that", "these", "those", "my", "your", "our",
-        "their", "his", "her", "its", "i", "you", "we", "they", "it"
-      ]);
-
-        const allTerms = question
-          .toLowerCase()
-          .replace(/[^\w\s]/g, " ")
-          .split(/\s+/)
-          .filter((t) => t.length > 2);
-
-        const substantiveTerms = allTerms.filter((t) => !STOP_WORDS.has(t));
-        const queryTerms = substantiveTerms.length > 0 ? substantiveTerms : allTerms;
-
-        const isCancelQuery = /\b(cancel|cancellation|terminate|termination|unsubscribe)\b/i.test(question);
-        const isRefundQuery = /\b(refund|money back|reimburse)\b/i.test(question);
-        const isDisputeQuery = /\b(arbitrat|court|dispute|sue|class action)\b/i.test(question);
-        const isPrivacyQuery = /\b(privacy|personal data|share data|sell data|delete data|erasure)\b/i.test(question);
-
-        const OPERATIONAL_CANCEL_REGEX = /\b(?:you\s+may\s+cancel|how\s+to\s+cancel|cancel\s+(?:your\s+)?(?:paid\s+)?subscription|cancel\s+(?:at\s+any\s+time|anytime)|cancel\s+(?:your\s+)?account|unsubscrib(?:e|ing)|cancellation\s+(?:will\s+take\s+effect|takes\s+effect|procedure|policy)|prompts\s+on\s+the\s+account\s+page|account\s+settings|customer\s+support\s+team\s+here\s+for\s+instructions\s+on\s+how\s+to\s+cancel)\b/i;
-        const OPERATIONAL_REFUND_REGEX = /\b(?:how\s+to\s+request\s+a\s+refund|refund\s+eligib|refund\s+policy|no\s+refunds?|non-refundable)\b/i;
-        const OPERATIONAL_DISPUTE_REGEX = /\b(?:binding\s+individual\s+arbitration|dispute\s+resolution|class\s+action\s+waiver)\b/i;
-        const OPERATIONAL_PRIVACY_REGEX = /\b(?:request\s+(?:data\s+)?deletion|right\s+to\s+eras(?:e|ure)|we\s+do\s+not\s+sell|opt-?out)\b/i;
-
-        const scored = boundedClauses.map((c, originalIdx) => {
-          const textLower = String(c.text || "").toLowerCase();
-          const secLower = String(c.section || "").toLowerCase();
-
-          let score = 0;
-          let matchedTerms = 0;
-
-          for (const term of queryTerms) {
-            const inText = textLower.includes(term);
-            const inSec = secLower.includes(term);
-            if (inText || inSec) {
-              matchedTerms += 1;
-              score += inText ? 2 : 0;
-              score += inSec ? 3 : 0;
-            }
-          }
-
-          // Bonus if all substantive query terms appear in the same clause
-          if (queryTerms.length > 1 && matchedTerms === queryTerms.length) {
-            score += 4;
-          }
-
-          // Operational procedure intent weighting
-          if (isCancelQuery) {
-            if (OPERATIONAL_CANCEL_REGEX.test(textLower) || OPERATIONAL_CANCEL_REGEX.test(secLower)) {
-              score += 10;
-            }
-            if (secLower.includes("cancel") || secLower.includes("cancellation")) {
-              score += 6;
-            } else if (secLower.includes("payment") || secLower.includes("billing") || secLower.includes("renewal")) {
-              score += 2;
-            }
-          } else if (isRefundQuery) {
-            if (OPERATIONAL_REFUND_REGEX.test(textLower) || OPERATIONAL_REFUND_REGEX.test(secLower)) {
-              score += 10;
-            }
-            if (secLower.includes("refund")) {
-              score += 6;
-            }
-          } else if (isDisputeQuery) {
-            if (OPERATIONAL_DISPUTE_REGEX.test(textLower) || OPERATIONAL_DISPUTE_REGEX.test(secLower)) {
-              score += 10;
-            }
-            if (secLower.includes("arbitrat") || secLower.includes("dispute")) {
-              score += 6;
-            }
-          } else if (isPrivacyQuery) {
-            if (OPERATIONAL_PRIVACY_REGEX.test(textLower) || OPERATIONAL_PRIVACY_REGEX.test(secLower)) {
-              score += 10;
-            }
-            if (secLower.includes("privacy") || secLower.includes("data") || secLower.includes("rights")) {
-              score += 6;
-            }
-          }
-
-          return { clause: c, originalIdx, score };
-        });
-
-      // Stable sort: highest score first, tie-break preserves document order
-      scored.sort((a, b) => b.score - a.score || a.originalIdx - b.originalIdx);
-
-      retrievedEvidence = scored.slice(0, 8).map(({ clause: c }, idx) => ({
-        clauseId: String(c.clauseId || `clause_${idx + 1}`),
-        text: String(c.text || "").slice(0, 1500).trim(),
-        section: String(c.section || "").trim()
-      }));
+      retrievedEvidence = defaultLexicalRetriever(question, boundedClauses);
     }
 
     // Stage 2: Deterministic Exception & Related-Clause Expansion (strictly capped at 10)
@@ -614,7 +521,8 @@ export async function qaDocumentController(req, res, next) {
             compositeEvaluation: null,
             reason: "answer_generation_failed"
           },
-          documentLabel
+          documentLabel,
+          agent: null
         }
       });
     }
@@ -790,7 +698,8 @@ export async function qaDocumentController(req, res, next) {
         available: true,
         reason: null,
         nliValidation,
-        documentLabel
+        documentLabel,
+        agent: null
       }
     });
   } catch (error) {

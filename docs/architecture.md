@@ -157,28 +157,123 @@ The production pipeline executes a strictly sequential, fail-safe 9-stage lifecy
 8. **Independent DeBERTa NLI Verification:** For grounded responses, sends (Premise = Clause, Hypothesis = Generated Answer) to the Python cross-encoder.
 9. **Unconditional Ephemeral Teardown:** Guarantees deletion of the ChromaDB vector collection inside a `finally` block regardless of query success or error.
 
-### 4.2 Engine 2: LangGraph State Machine DAG (Feature-Flagged)
-Introduced in Phase 8B and controlled via the environment variable `ENABLE_LANGGRAPH_QA=true`, this engine replaces procedural controller logic with a formal acyclic state graph (`backend/src/rag/langgraph/`):
+### 4.2 Engine 2: PrismClause ToS Analysis Agent Coordinator (`ENABLE_LANGGRAPH_QA=true`)
+
+When `ENABLE_LANGGRAPH_QA=true`, the Express API controller delegates analysis to the **PrismClause ToS Analysis Agent** (`backend/src/rag/agent/tos-analysis-agent.js`).
+
+The Agent functions as a dedicated, standalone coordinator that bridges user-facing HTTP controllers with LangChain capabilities and LangGraph workflow orchestration:
 
 ```mermaid
 flowchart TD
-    validate["1. validateInput<br/>(Bounds & Quota Check)"]
-    prepare["2. prepareContext<br/>(ChromaDB Ephemeral Index)"]
-    generate["3. generateAnswer<br/>(Gemini Structured JSON)"]
-    checkGrounding{"4. validateGrounding<br/>(Grounded?)"}
-    verifyNli["5. verifyNli<br/>(DeBERTa Cross-Encoder)"]
-    formatResp["6. formatResponse<br/>(JSON Envelope & Teardown)"]
+    subgraph Client Tier
+        Controller["Express API Controller<br/>(POST /api/analyze/qa)"]
+    end
 
-    validate --> prepare
-    prepare --> generate
-    generate --> checkGrounding
-    checkGrounding -- "grounded: true" --> verifyNli
-    checkGrounding -- "grounded: false" --> formatResp
-    verifyNli --> formatResp
+    subgraph Agent Coordinator
+        Agent["PrismClause ToS Analysis Agent<br/>(backend/src/rag/agent/tos-analysis-agent.js)"]
+    end
+
+    subgraph LangChain Tier
+        Tools["LangChain Tools (6)<br/>search_clauses, analyze_risk, explain_clause,<br/>get_document_summary, compare_versions, verify_answer"]
+        Schemas["Zod Output Schemas & Prompts<br/>(output-schemas.js, prompt-templates.js)"]
+    end
+
+    subgraph LangGraph State Machine
+        Graph["LangGraph 9-Stage Directed Workflow<br/>State Annotation: QaGraphAnnotation"]
+        V["1. validate_input"]
+        CI["2. classify_intent"]
+        RS["3. reason_and_select_tools"]
+        ET["4. execute_tools"]
+        PC["5. prepare_context"]
+        GA["6. generate_answer (Gemini)"]
+        VG{"7. validate_grounding"}
+        VN["8. verify_nli (DeBERTa)"]
+        FR["9. format_response"]
+    end
+
+    subgraph Python AI Microservice
+        FastAPI["FastAPI NLP Services<br/>ChromaDB, FastEmbed, DeBERTa-v3 NLI"]
+    end
+
+    Controller -->|Invokes Agent| Agent
+    Agent -->|Coordinates| Tools
+    Agent -->|Executes Workflow| Graph
+    Graph --> V --> CI --> RS
+    RS --> ET
+    ET -.->|Calls| Tools
+    RS --> PC
+    ET --> PC --> GA --> VG
+    VG -- "grounded: true" --> VN
+    VG -- "grounded: false" --> FR
+    VN --> FR
+    VN <-->|HTTP REST| FastAPI
+    Tools <-->|Vector Retrieval & NLI| FastAPI
+    Agent -->|Returns Envelope| Controller
 ```
 
-- **State Annotation (`QaGraphAnnotation`):** Enforces static type definitions over graph channels (`question`, `clauses`, `retrievedEvidence`, `rawAnswer`, `grounded`, `nliValidation`, `error`).
-- **At-Most-Once LLM Guard:** Guarantees that Google Gemini is invoked exactly once. If downstream NLI or formatting encounters an exception, the graph fails gracefully without re-prompting the LLM.
+#### 4.2.1 Architectural Responsibilities & Separation of Concerns
+
+```text
+Express API Controller
+        │
+        ▼
+PrismClause ToS Analysis Agent (Coordinator)
+        ├── LangChain
+        │       ├── Tool Definitions & Schemas (search, risk, explain, summary, diff, verify)
+        │       └── Prompt Templates & Model Integration
+        │
+        └── LangGraph
+                ├── State Machine & Graph Annotation (QaGraphAnnotation)
+                ├── Workflow Orchestration & Conditional Routing
+                ├── Resilient Tool Execution & Evidence Fusion
+                ├── Grounding Validation (Refusal Invariant)
+                └── DeBERTa NLI Factual Entailment Verification
+                        │
+                        ▼
+                Final Agent Response Envelope
+```
+
+1. **PrismClause ToS Analysis Agent (`backend/src/rag/agent/tos-analysis-agent.js`):**
+   - Central coordinator accepting the user's question, document clauses, and execution context.
+   - Normalizes input parameters without duplicating retrieval or inference.
+   - Provides clean entry point (`tosAnalysisAgent.analyze()`, `runTosAnalysisAgent()`).
+   - Invokes the compiled LangGraph workflow through its established runner interface (`executeLangGraphQa`).
+   - Annotates coordinator metadata (`qa.agent.coordinator = "tos_analysis_agent"`).
+2. **LangChain Foundation (`backend/src/rag/langchain/`):**
+   - Provides 6 standard structured tools wrapping internal project engines.
+   - Exposes Zod output schemas and prompt template builders (`buildQaPromptVariables`).
+3. **LangGraph State Machine (`backend/src/rag/langgraph/`):**
+   - Manages state progression through 9 deterministic and generative stages.
+   - Controls cyclic tool reasoning (`maxToolCalls` bound) and Refusal Invariant guarding.
+
+#### 4.2.1 The 9-Stage Agent Lifecycle
+1. **`validate_input`:** Enforces question length (3 to 500 chars), validates clause count ($\le 1{,}000$), sanitizes inputs, and assigns ephemeral request and session identifiers.
+2. **`classify_intent`:** Analyzes semantic query patterns across 5 discrete intent categories:
+   - `RISK_ASSESSMENT`: Focuses on legal red flags, high-risk liabilities, and waivers.
+   - `CLAUSE_EXPLANATION`: Plain-English breakdown of specific clause provisions.
+   - `DOCUMENT_SUMMARY`: High-level readability score, clause statistics, and dominant risk areas.
+   - `VERSION_COMPARISON`: Word-level additions/deletions and directional risk delta between contract versions.
+   - `QUESTION_ANSWERING`: Direct contractual inquiries regarding user rights, cancellation, or data handling.
+3. **`reason_and_select_tools`:** Evaluates classified intent and current iteration count against `maxToolCalls` (default: 5) to select the optimal minimal tool plan.
+4. **`execute_tools`:** Invokes selected LangChain tools in a protected harness with 8-second execution timeouts, schema validation, and error shielding.
+5. **`prepare_context`:** Merges tool results and retrieved clauses into formatted `preparedContext` and verifies evidence sufficiency.
+6. **`generate_answer`:** Prompts Google Gemini with evidence-grounded prompt templates to emit strictly structured JSON.
+7. **`validate_grounding`:** Verifies returned clause IDs against actual document evidence and enforces the Refusal Invariant (if ungrounded, skips NLI to avoid false contradictions).
+8. **`verify_nli`:** Dispatches factual premises and generated claims to the local DeBERTa-v3 cross-encoder microservice for entailment verification.
+9. **`format_response`:** Constructs the final JSON envelope containing the Q&A answer, evidence citations, NLI validation status, and comprehensive `agent` execution metadata.
+
+### 4.3 Reusable LangChain Tool Suite (`backend/src/rag/langchain/tools.js`)
+PrismClause wraps internal project engines into 6 standard LangChain structured tools:
+1. **`search_clauses`:** Semantic vector retrieval via ChromaDB with lexical fallback and statutory exception expansion.
+2. **`analyze_risk`:** Deterministic 14-category legal rule engine evaluating severity levels (`HIGH`, `MEDIUM`, `LOW`, `INFO`).
+3. **`explain_clause`:** Plain-English breakdown and practical consumer takeaway extraction for individual clauses.
+4. **`get_document_summary`:** Comprehensive legal complexity profile with Flesch readability scores and dominant risk distributions.
+5. **`compare_versions`:** Dynamic programming Longest Common Subsequence (LCS) word-level diffing and directional risk trajectory (`INCREASED_RISK`, `NEUTRAL`, `DECREASED_RISK`).
+6. **`verify_answer`:** Factual entailment verification against source clauses using the local DeBERTa NLI cross-encoder.
+
+- **State Annotation (`QaGraphAnnotation`):** Enforces static type definitions over all channels (`question`, `documentId`, `userId`, `sessionId`, `intent`, `selectedTools`, `toolPlan`, `toolResults`, `preparedContext`, `draftAnswer`, `grounded`, `nliValidation`, `finalResponse`).
+- **Iteration Bound Safeguards:** `maxToolCalls` (default: 5) strictly bounds agent loops, preventing runaway recursion.
+- **At-Most-Once LLM Guard:** Guarantees that Google Gemini is invoked at most once per user request.
 - **Microsecond Overhead:** Empirical benchmarking demonstrates that LangGraph StateGraph compilation adds only $\approx 6.07\text{ ms}$ of overhead compared to the procedural pipeline.
 
 ---
@@ -235,10 +330,10 @@ Evaluates contract clauses against specific consumer protection statutory regime
 - Emits restrictiveness percentiles ($5^{\text{th}}$ to $99^{\text{th}}$ percentile) and flags outlier provisions.
 *Accessible via:* Embedded in analysis pipeline or standalone evaluation scripts.
 
-### 6.4 Portfolio Stack & Policy Drift Engines (`backend/src/portfolio/`, `backend/src/sentinel/`)
-- Multi-vendor stack risk aggregation computing systemic exposure concentrations.
-- Version-over-version longitudinal policy drift diffing tracking added and stripped rights.
-*Accessible via:* `POST /api/portfolio/*` and `POST /api/sentinel/*`.
+### 6.4 Clause Comparison & Version Trajectory (`backend/src/analysis/semantic/clause-comparator.js`)
+- Semantic and lexical clause diffing tracking added, modified, and removed terms across policy versions.
+- Evaluates directional risk drift (INCREASED, DECREASED, NEUTRAL) and word-level changes.
+*Accessible via:* `POST /api/analyze/compare` and the `compare_versions` LangChain tool.
 
 ---
 

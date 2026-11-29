@@ -103,7 +103,12 @@ export function buildQaPromptVariables(params) {
     : "Terms of Service";
 
   const question = String(params?.question || "").slice(0, 500).trim();
-  const formattedEvidence = formatEvidence(params?.retrievedEvidence, docLabel);
+
+  // If preparedContext containing structured tool findings and evidence is available, use it;
+  // otherwise fallback to formatting retrievedEvidence
+  const formattedEvidence = (typeof params?.preparedContext === "string" && params.preparedContext.trim())
+    ? params.preparedContext.trim()
+    : formatEvidence(params?.retrievedEvidence, docLabel);
 
   return {
     documentLabel: docLabel,

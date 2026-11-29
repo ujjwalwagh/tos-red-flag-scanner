@@ -236,6 +236,22 @@ Performs contextual question answering using retrieved contract clauses, Google 
         "neutralScore": 0.030,
         "verified": true,
         "explanation": "Factually entailed by clause seg_5."
+      },
+      "agent": {
+        "intent": "QUESTION_ANSWERING",
+        "intentConfidence": 0.95,
+        "selectedTools": [
+          "search_clauses"
+        ],
+        "toolExecutions": 1,
+        "toolResults": {
+          "search_clauses": {
+            "success": true,
+            "retrievedCount": 1,
+            "source": "vector"
+          }
+        },
+        "verificationStatus": "supported"
       }
     }
   }
@@ -433,39 +449,7 @@ Evaluates flagged provisions against consumer protection statutes in target juri
   }
   ```
 
----
 
-### 3.5 Portfolio Stack Evaluation
-Aggregates risk metrics across multiple vendor analyses to quantify cumulative organizational exposure.
-
-- **Method:** `POST`
-- **Path:** `/api/portfolio/evaluate`
-- **Request Body:**
-  ```json
-  {
-    "vendors": [
-      { "vendorName": "SaaS A", "overallScore": 75, "findings": [...] },
-      { "vendorName": "SaaS B", "overallScore": 30, "findings": [...] }
-    ]
-  }
-  ```
-- **Response (200 OK):**
-  ```json
-  {
-    "success": true,
-    "portfolio": {
-      "stackScore": 52,
-      "healthStatus": "MODERATE_RISK",
-      "systemicExposures": [
-        {
-          "category": "ARBITRATION",
-          "prevalence": "100%",
-          "description": "All vendors in tech stack enforce mandatory arbitration."
-        }
-      ]
-    }
-  }
-  ```
 
 ---
 

@@ -38,9 +38,11 @@ export const MAX_SCAN_CHARS = MAX_ANALYSIS_CHARACTERS;
 export async function checkBackendHealth(baseUrl = null, token = null) {
   let effectiveBaseUrl = baseUrl;
   let effectiveToken = token;
-  if (!effectiveBaseUrl) {
+  if (!effectiveBaseUrl || effectiveToken === null) {
     const cfg = await getStoredBackendConfig();
-    effectiveBaseUrl = cfg.backendUrl || BACKEND_BASE_URL;
+    if (!effectiveBaseUrl) {
+      effectiveBaseUrl = cfg.backendUrl || BACKEND_BASE_URL;
+    }
     if (effectiveToken === null) {
       effectiveToken = cfg.token;
     }
@@ -65,6 +67,29 @@ export async function checkBackendHealth(baseUrl = null, token = null) {
 
     if (res.ok) {
       const data = await res.json().catch(() => ({ status: "ok" }));
+
+      // Phase 8C.4: Accurate Auth Status Detection
+      // Probes /api/analyze/categories to verify if backend requires Bearer token
+      try {
+        const authProbeHeaders = buildAuthHeaders(effectiveToken, { Accept: "application/json" });
+        const authProbeRes = await fetch(`${effectiveBaseUrl}/api/analyze/categories`, {
+          method: "GET",
+          headers: authProbeHeaders,
+          redirect: "error"
+        });
+        if (authProbeRes.status === 401) {
+          return {
+            ok: false,
+            status: "auth_required",
+            message: "Authentication Required — Configure your Bearer Token in Extension Options.",
+            backendUrl: effectiveBaseUrl,
+            error: "401 Unauthorized"
+          };
+        }
+      } catch (_) {
+        // Fall back to health status if secondary probe is unreachable
+      }
+
       return {
         ok: true,
         status: "connected",
@@ -422,11 +447,13 @@ export async function analyzeConfirmedPolicy(payload, baseUrl = null, token = nu
     return { ok: false, error: "Invalid analysis request payload." };
   }
 
-  let effectiveBaseUrl = baseUrl;
-  let effectiveToken = token;
-  if (!effectiveBaseUrl) {
+  let effectiveBaseUrl = baseUrl || payload.backendUrl || null;
+  let effectiveToken = token ?? payload.token ?? null;
+  if (!effectiveBaseUrl || effectiveToken === null) {
     const cfg = await getStoredBackendConfig();
-    effectiveBaseUrl = cfg.backendUrl || BACKEND_BASE_URL;
+    if (!effectiveBaseUrl) {
+      effectiveBaseUrl = cfg.backendUrl || BACKEND_BASE_URL;
+    }
     if (effectiveToken === null) {
       effectiveToken = cfg.token;
     }
@@ -699,11 +726,13 @@ export async function queryPolicyDocument(payload, baseUrl = null, token = null)
     return { ok: false, error: "Invalid Q&A request payload." };
   }
 
-  let effectiveBaseUrl = baseUrl;
-  let effectiveToken = token;
-  if (!effectiveBaseUrl) {
+  let effectiveBaseUrl = baseUrl || payload.backendUrl || null;
+  let effectiveToken = token ?? payload.token ?? null;
+  if (!effectiveBaseUrl || effectiveToken === null) {
     const cfg = await getStoredBackendConfig();
-    effectiveBaseUrl = cfg.backendUrl || BACKEND_BASE_URL;
+    if (!effectiveBaseUrl) {
+      effectiveBaseUrl = cfg.backendUrl || BACKEND_BASE_URL;
+    }
     if (effectiveToken === null) {
       effectiveToken = cfg.token;
     }

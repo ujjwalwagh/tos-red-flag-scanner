@@ -1,7 +1,8 @@
 /**
- * Node 3: Generate Grounded Answer (Phase 8B.2).
+ * Node 6: Generate Grounded Answer for PrismClause ToS Analysis Agent.
  *
  * Invokes the structured Gemini model via LangChain or supplied generator.
+ * Incorporates prepared context and agent tool results.
  * If evidence is insufficient, generates an immediate refusal without calling the LLM.
  */
 
@@ -28,8 +29,10 @@ export function createGenerateAnswerNode(options = {}) {
 
     // Immediate refusal path if evidence is insufficient
     if (!state.hasSufficientEvidence || !Array.isArray(state.retrievedEvidence) || state.retrievedEvidence.length === 0) {
+      const refusalMsg = `The provided ${docLabel} evidence does not contain enough information to answer this question.`;
       return {
-        answer: `The provided ${docLabel} evidence does not contain enough information to answer this question.`,
+        draftAnswer: refusalMsg,
+        answer: refusalMsg,
         grounded: false,
         confidence: 0.0,
         relevantClauseIds: [],
@@ -40,7 +43,8 @@ export function createGenerateAnswerNode(options = {}) {
     const promptVars = buildQaPromptVariables({
       question: state.question,
       retrievedEvidence: state.retrievedEvidence,
-      documentLabel: docLabel
+      documentLabel: docLabel,
+      preparedContext: state.preparedContext
     });
 
     let rawResult = null;
@@ -60,6 +64,7 @@ export function createGenerateAnswerNode(options = {}) {
       }
     } catch (err) {
       return {
+        draftAnswer: "",
         answer: `Unable to generate an answer at this time due to model unavailability.`,
         grounded: false,
         confidence: 0.0,
@@ -71,21 +76,33 @@ export function createGenerateAnswerNode(options = {}) {
 
     const validated = validateQaAnswer(rawResult);
     if (!validated.success) {
+      const fallbackAns = typeof rawResult?.answer === "string" ? rawResult.answer : "Invalid response format received from model.";
       return {
-        answer: typeof rawResult?.answer === "string" ? rawResult.answer : "Invalid response format received from model.",
+        draftAnswer: fallbackAns,
+        answer: fallbackAns,
         grounded: false,
         confidence: 0.0,
         relevantClauseIds: [],
+        available: typeof rawResult?.available === "boolean" ? rawResult.available : true,
+        reason: rawResult?.reason || null,
         status: "answered_invalid"
       };
     }
 
     return {
+      draftAnswer: validated.data.answer,
       answer: validated.data.answer,
       grounded: validated.data.grounded,
       confidence: validated.data.confidence,
       relevantClauseIds: validated.data.relevantClauseIds,
+      available: typeof rawResult?.available === "boolean" ? rawResult.available : true,
+      reason: rawResult?.reason || null,
       status: "answered"
     };
   };
 }
+
+/**
+ * Pre-configured default generateAnswerNode.
+ */
+export const defaultGenerateAnswerNode = createGenerateAnswerNode();

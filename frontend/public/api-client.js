@@ -282,7 +282,13 @@ export async function apiFetch(path, options = {}, deps = {}) {
   const url = resolveApiUrl(path, config.backendUrl);
 
   const baseHeaders = options.headers || {};
-  const headers = buildAuthHeaders(config.token, baseHeaders);
+  const effectiveToken = options.token || config.token;
+  const hasAuthHeader = Boolean(
+    (baseHeaders instanceof Headers ? baseHeaders.get("authorization") : null) ||
+    baseHeaders["Authorization"] ||
+    baseHeaders["authorization"]
+  );
+  const headers = hasAuthHeader ? baseHeaders : buildAuthHeaders(effectiveToken, baseHeaders);
 
   const fetchOptions = {
     ...options,

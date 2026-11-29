@@ -139,18 +139,18 @@ The Manifest V3 extension allows one-click policy analysis directly from any liv
 
 ## 6. Automated Testing Protocols
 
-The project maintains **669 automated tests** across Node.js and Python test suites. All tests must pass with 100% success before any code changes are approved.
+The project maintains **695 automated tests** across Node.js and Python test suites. All tests must pass with 100% success before any code changes are approved.
 
 ### 6.1 Run Node.js Master Test Suite
-The Node.js test suite runs natively via Node's built-in test runner (`node:test`) across 40 test suites:
+The Node.js test suite runs natively via Node's built-in test runner (`node:test`) across 41 test suites:
 ```powershell
 npm test
 ```
 *Expected Output:*
 ```text
-1..596
-# tests 596
-# pass 596
+1..622
+# tests 622
+# pass 622
 # fail 0
 All tests passed successfully!
 ```

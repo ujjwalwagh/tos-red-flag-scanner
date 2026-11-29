@@ -1124,7 +1124,23 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
   }
 
   function setAnalyzeError(err) {
-    analyzeErrorBoxEl.textContent = err;
+    const isAuth = /auth/i.test(String(err)) || /401/i.test(String(err)) || /token/i.test(String(err));
+    if (isAuth && typeof openOptions === "function") {
+      analyzeErrorBoxEl.innerHTML = "";
+      const textSpan = document.createElement("span");
+      textSpan.textContent = String(err) + " ";
+      const settingsLink = document.createElement("button");
+      settingsLink.type = "button";
+      settingsLink.className = "btn btn-outline btn-sm";
+      settingsLink.style.marginLeft = "8px";
+      settingsLink.style.display = "inline-block";
+      settingsLink.textContent = "Open Settings";
+      settingsLink.addEventListener("click", () => openOptions());
+      analyzeErrorBoxEl.appendChild(textSpan);
+      analyzeErrorBoxEl.appendChild(settingsLink);
+    } else {
+      analyzeErrorBoxEl.textContent = err;
+    }
     analyzeErrorBoxEl.classList.remove("hidden");
     analyzeProgressBoxEl.classList.add("hidden");
   }
@@ -1532,7 +1548,23 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
     if (qaErrorBoxEl) {
       const msg = (err && typeof err === "object" ? err.message : String(err || "")).trim() ||
         "An unexpected error occurred while processing your question.";
-      qaErrorBoxEl.textContent = msg;
+      const isAuth = /auth/i.test(msg) || /401/i.test(msg) || /token/i.test(msg);
+      if (isAuth && typeof openOptions === "function") {
+        qaErrorBoxEl.innerHTML = "";
+        const textSpan = document.createElement("span");
+        textSpan.textContent = msg + " ";
+        const settingsLink = document.createElement("button");
+        settingsLink.type = "button";
+        settingsLink.className = "btn btn-outline btn-sm";
+        settingsLink.style.marginLeft = "8px";
+        settingsLink.style.display = "inline-block";
+        settingsLink.textContent = "Open Settings";
+        settingsLink.addEventListener("click", () => openOptions());
+        qaErrorBoxEl.appendChild(textSpan);
+        qaErrorBoxEl.appendChild(settingsLink);
+      } else {
+        qaErrorBoxEl.textContent = msg;
+      }
       qaErrorBoxEl.classList.remove("hidden");
       try {
         qaErrorBoxEl.scrollIntoView({ behavior: "smooth", block: "nearest" });

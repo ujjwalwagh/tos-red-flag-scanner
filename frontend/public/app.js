@@ -19,7 +19,6 @@ const scanBtn = document.querySelector("#scan-btn");
 const sparkCanvas = document.querySelector("#spark-layer");
 const sparkCtx = sparkCanvas.getContext("2d");
 const template = document.querySelector("#flag-template");
-const bgVideo = document.querySelector("#bg-video");
 const brandLogo = document.querySelector(".brand-logo");
 
 // Phase 2 PDF Ingestion elements
@@ -197,7 +196,6 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
 
 window.addEventListener("resize", resizeSparkCanvas);
 resizeSparkCanvas();
-initBackgroundVideo();
 
 updateTextCounter();
 enableDragForExistingNotes();
@@ -493,35 +491,6 @@ function updateTextCounter() {
     textRecoEl.classList.add("warn");
     textRecoEl.classList.remove("ok");
   }
-}
-
-function initBackgroundVideo() {
-  if (!bgVideo) {
-    return;
-  }
-
-  const attemptPlay = () => {
-    const playPromise = bgVideo.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => { });
-    }
-  };
-
-  bgVideo.muted = true;
-  bgVideo.defaultMuted = true;
-  bgVideo.volume = 0;
-
-  if (bgVideo.readyState >= 2) {
-    attemptPlay();
-  } else {
-    bgVideo.addEventListener("canplay", attemptPlay, { once: true });
-  }
-
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) {
-      attemptPlay();
-    }
-  });
 }
 
 function initEasterEggs() {

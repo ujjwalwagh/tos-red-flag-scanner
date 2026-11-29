@@ -32,9 +32,9 @@ Standard LLM solutions suffer from hallucinations, token truncation on 500+ clau
 - **Accurate Cosine Similarity Scores:** Formats genuine cosine similarity percentages (`81%`, `74%`) for cited clauses without fabricated scores.
 - **Zero-Retention Privacy Runtime:** No raw agreements, user questions, or embeddings are permanently stored on disk. Ephemeral ChromaDB collections are created in memory and deleted immediately after query completion.
 - **Manifest V3 Chrome Extension:** One-click legal link discovery on active browser tabs, in-situ text extraction, document isolation, and inline risk analysis.
-- **Dual-Engine Q&A Architecture:** Features both a proven procedural RAG pipeline and an advanced **LangChain.js & LangGraph.js State Machine DAG** (`backend/src/rag/`) with structured output validation and dynamic conditional routing (`ENABLE_LANGGRAPH_QA`).
+- **Dual-Engine Q&A Architecture:** Features both a proven procedural RAG pipeline and the **PrismClause ToS Analysis Agent** (`backend/src/rag/agent/`), which coordinates reusable LangChain tools, Zod schemas, and an evidence-grounded 9-stage **LangGraph.js State Machine DAG** (`backend/src/rag/langgraph/`) with dynamic tool execution, grounding validation, and DeBERTa NLI verification (`ENABLE_LANGGRAPH_QA`).
 - **At-Most-Once LLM Quota Protection:** Dual-engine integration safeguards prevent duplicate Gemini calls during downstream verification or network failures.
-- **Supporting Headless Domain APIs:** The backend retains modular, headless REST APIs for statutory compliance auditing (US, CA, EU, UK, IN), contract negotiation redline diffing, sector benchmarking, and multi-vendor portfolio analytics.
+- **Supporting Headless Domain APIs:** The backend retains modular, headless REST APIs for statutory compliance auditing (US, CA, EU, UK, IN), contract negotiation redline diffing, and sector benchmarking.
 
 ---
 
@@ -111,13 +111,14 @@ D:\TOS red flag scanner/
 │   │   ├── evaluation/              # Academic benchmark datasets & evaluators
 │   │   ├── ingestion/               # SSRF-safe URL fetching & PDF text extraction
 │   │   ├── negotiation/             # Supporting contract amendment & LCS redline differ
-│   │   ├── portfolio/               # Supporting multi-vendor portfolio risk aggregator
-│   │   ├── rag/                     # LangChain & LangGraph RAG orchestration
-│   │   │   ├── langchain/           # Prompts, schemas (Zod), and model adapter
-│   │   │   └── langgraph/           # State annotation, 6 graph nodes, conditional routing
-│   │   ├── security/                # CORS, Bearer auth, tiered rate limits, origin validator
-│   │   └── sentinel/                # Supporting policy drift engine & redline differ
-│   └── tests/                       # 40 Node.js test suites (596 passing tests)
+│   │   ├── rag/                     # RAG orchestration & Agent architecture
+│   │   │   ├── agent/               # PrismClause ToS Analysis Agent coordinator
+│   │   │   │   ├── tos-analysis-agent.js
+│   │   │   │   └── index.js
+│   │   │   ├── langchain/           # Tools, schemas (Zod), and model adapter
+│   │   │   └── langgraph/           # State annotation, 9 graph nodes, conditional routing
+│   │   └── security/                # CORS, Bearer auth, tiered rate limits, origin validator
+│   └── tests/                       # 42 Node.js test suites (641 passing tests)
 │
 ├── ai-service/                      # Python FastAPI microservice (127.0.0.1:8000)
 │   ├── app/
@@ -129,7 +130,7 @@ D:\TOS red flag scanner/
 │   │   │   ├── vector_store.py      # ChromaDB ephemeral vector store service
 │   │   │   └── nli_service.py       # DeBERTa-v3 NLI verification engine
 │   │   └── routers/                 # Vector and NLI API endpoints
-│   └── tests/                       # 5 Pytest suites (73 passing tests)
+│   └── tests/                       # 3 Pytest suites (73 passing tests)
 │
 ├── extension/                       # Chrome & Edge Manifest V3 Extension
 │   ├── manifest.json                # MV3 extension manifest with options_ui

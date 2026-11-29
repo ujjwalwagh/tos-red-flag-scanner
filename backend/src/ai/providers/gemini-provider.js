@@ -366,14 +366,16 @@ export function buildQaPrompt(ctx) {
   const question = String(ctx?.question || "").slice(0, 500).trim();
   const evidenceList = Array.isArray(ctx?.retrievedEvidence) ? ctx.retrievedEvidence : [];
 
-  const formattedEvidence = evidenceList.length > 0
-    ? evidenceList.map((item, idx) => {
-        const id = item?.clauseId || item?.clause_id || `clause_${idx + 1}`;
-        const section = item?.section || item?.title ? ` [Section: ${item.section || item.title}]` : "";
-        const text = typeof item === "string" ? item.trim() : String(item?.text || item?.rawText || item?.evidence || "").trim();
-        return `[Clause ID: ${id}]${section}:\n"""\n${text}\n"""`;
-      }).join("\n\n")
-    : `No relevant ${docLabel} clauses were found in the document.`;
+  const formattedEvidence = (typeof ctx?.preparedContext === "string" && ctx.preparedContext.trim())
+    ? ctx.preparedContext.trim()
+    : evidenceList.length > 0
+      ? evidenceList.map((item, idx) => {
+          const id = item?.clauseId || item?.clause_id || `clause_${idx + 1}`;
+          const section = item?.section || item?.title ? ` [Section: ${item.section || item.title}]` : "";
+          const text = typeof item === "string" ? item.trim() : String(item?.text || item?.rawText || item?.evidence || "").trim();
+          return `[Clause ID: ${id}]${section}:\n"""\n${text}\n"""`;
+        }).join("\n\n")
+      : `No relevant ${docLabel} clauses were found in the document.`;
 
   return `You are analyzing ${docLabel} clauses to answer a user question.
 

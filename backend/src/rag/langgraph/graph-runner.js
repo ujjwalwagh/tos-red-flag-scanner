@@ -1,5 +1,5 @@
 /**
- * LangGraph Execution Runner for TOS Red Flag Scanner Q&A (Phase 8B.3).
+ * LangGraph Execution Runner for TOS Red Flag Scanner Q&A and Agent Pipeline.
  *
  * Connects the ephemeral LangGraph state machine to the existing Python AI client
  * (vector storage & DeBERTa NLI) and Gemini AI provider without duplicate network calls.
@@ -9,7 +9,7 @@ import { buildQaGraph } from "./graph-builder.js";
 import { normalizeSimilarityScore } from "../../api/controllers/analyze.controller.js";
 
 /**
- * Executes a Q&A request through the LangGraph state machine.
+ * Executes a Q&A request through the LangGraph ToS Agent state machine.
  *
  * @param {Object} params
  * @param {string} params.question - Validated user question
@@ -17,6 +17,9 @@ import { normalizeSimilarityScore } from "../../api/controllers/analyze.controll
  * @param {string} [params.policyText] - Optional fallback policy text
  * @param {string} [params.documentType="TERMS"] - Document type
  * @param {string} [params.documentLabel="Terms of Service"] - Document label
+ * @param {string} [params.documentId] - Document identifier
+ * @param {string} [params.userId] - User identifier
+ * @param {string} [params.sessionId] - Session identifier
  * @param {boolean} [params.isPartial=false] - Partial analysis flag
  * @param {Object} [params.client] - AI client instance (withDocumentVectors, validateNli)
  * @param {Object} [params.provider] - AI provider instance (answerQuestion)
@@ -31,6 +34,9 @@ export async function executeLangGraphQa(params) {
     policyText,
     documentType = "TERMS",
     documentLabel = "Terms of Service",
+    documentId,
+    userId,
+    sessionId,
     isPartial = false,
     client,
     provider,
@@ -91,17 +97,23 @@ export async function executeLangGraphQa(params) {
       const res = await provider.answerQuestion({
         question: vars.question,
         retrievedEvidence: state.retrievedEvidence,
-        documentLabel: state.documentLabel
+        documentLabel: state.documentLabel,
+        preparedContext: state.preparedContext
       });
       geminiResult = res;
       if (res?.available && res?.data) {
-        return res.data;
+        return {
+          ...res.data,
+          available: true
+        };
       }
       return {
         answer: `Unable to generate an AI answer. Please review the provided ${state.documentLabel} evidence directly.`,
         grounded: false,
         confidence: 0,
-        relevantClauseIds: []
+        relevantClauseIds: [],
+        available: res ? res.available !== false : false,
+        reason: res?.reason || "provider_unavailable"
       };
     }
     geminiResult = { available: false, reason: "provider_unavailable" };
@@ -109,7 +121,9 @@ export async function executeLangGraphQa(params) {
       answer: "AI provider is unavailable.",
       grounded: false,
       confidence: 0,
-      relevantClauseIds: []
+      relevantClauseIds: [],
+      available: false,
+      reason: "provider_unavailable"
     };
   };
 
@@ -133,6 +147,9 @@ export async function executeLangGraphQa(params) {
   try {
     const output = await graph.invoke({
       requestId,
+      documentId: documentId || requestId || "",
+      userId: userId || "",
+      sessionId: sessionId || qaSessionId || "",
       question,
       clauses,
       policyText,
@@ -191,7 +208,13 @@ export async function executeLangGraphQa(params) {
           available: geminiResult ? geminiResult.available !== false : false,
           reason: geminiResult?.reason || graphErr?.message || null,
           nliValidation,
-          documentLabel
+          documentLabel,
+          agent: {
+            intent: "QUESTION_ANSWERING",
+            selectedTools: ["search_clauses"],
+            toolExecutions: 1,
+            verificationStatus: nliValidation.status
+          }
         }
       };
     }
@@ -200,3 +223,5 @@ export async function executeLangGraphQa(params) {
     throw graphErr;
   }
 }
+
+export const executeTosAgent = executeLangGraphQa;
