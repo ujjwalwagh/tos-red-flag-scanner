@@ -220,7 +220,7 @@ npm test
 # Run Python AI service test suite (73 tests across 5 suites)
 .\.venv\Scripts\python.exe -m pytest ai-service\tests -q
 
-# Run Academic Quantitative Evaluation benchmark
+# Run Academic Quantitative Evaluation 
 node scripts/evaluate.js
 ```
 
